@@ -9,6 +9,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING('Пользователь admin уже существует'))
             return
 
+
         Employee.objects.create_superuser(
             username='admin',
             email='meteor@mail.ru',
