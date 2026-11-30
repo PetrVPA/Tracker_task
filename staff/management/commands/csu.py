@@ -8,6 +8,7 @@ class Command(BaseCommand):
         if Employee.objects.filter(username='admin').exists():
             self.stdout.write(self.style.WARNING('Пользователь admin уже существует'))
             return
+        
 
         Employee.objects.create_superuser(
             username='admin',
