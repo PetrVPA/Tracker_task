@@ -1,34 +1,29 @@
 from rest_framework import serializers
-from django.utils import timezone
 from .models import Task
-from staff.serializers import EmployeeSerializer
-
+from django.utils import timezone
+from django.core.exceptions import ValidationError as DjangoValidationError
 
 class TaskSerializer(serializers.ModelSerializer):
-    # Чтобы вместо ID исполнителя показывать его имя (вложенный сериализатор)
-    assignee_details = EmployeeSerializer(source='assignee', read_only=True)
-
     class Meta:
         model = Task
-        fields = ['id', 'title', 'description', 'parent', 'assignee', 'assignee_details',
-                  'deadline', 'status', 'priority', 'created_at']
+        fields = '__all__'
 
-        # 1. Валидация конкретного поля (например, срока)
-        def validate_deadline(self, value):
-            if value and value < timezone.localdate():
-                raise serializers.ValidationError("Срок выполнения не может быть в прошлом.")
-            return value
+    # Вот эта валидация спасет ситуацию
+    def validate_deadline(self, value):
+        if value and value < timezone.localdate():
+            raise serializers.ValidationError("Срок выполнения не может быть в прошлом.")
+        return value
 
-        # 2. Общая валидация (проверка связи нескольких полей)
-        def validate(self, data):
-            # Проверяем, что исполнитель не является автором (если это запрещено)
-            # В API мы берем данные из data, если их нет — из существующего объекта (при обновлении)
-            author = data.get('author', self.instance.author if self.instance else None)
-            assignee = data.get('assignee', self.instance.assignee if self.instance else None)
+    # Перехватываем ошибки модели при создании
+    def create(self, validated_data):
+        try:
+            return super().create(validated_data)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError(e.message_dict)
 
-            if author and assignee and author == assignee:
-                raise serializers.ValidationError(
-                    {"assignee": "Нельзя поставить поручение самому себе."}
-                )
-
-            return data
+    # Перехватываем ошибки модели при обновлении
+    def update(self, instance, validated_data):
+        try:
+            return super().update(instance, validated_data)
+        except DjangoValidationError as e:
+            raise serializers.ValidationError(e.message_dict)
