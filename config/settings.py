@@ -72,15 +72,11 @@ DATABASES = {
         'NAME': os.getenv('DB_NAME'),
         'USER': os.getenv('DB_USER'),
         'PASSWORD': os.getenv('DB_PASSWORD'),
-        'HOST': os.getenv('DB_HOST'),
+        'HOST': os.getenv('DB_HOST'),  # Должно быть 'db'
         'PORT': os.getenv('DB_PORT'),
-        'OPTIONS': {
-            'client_encoding': 'UTF8',  # Принудительно задаем кодировку
-        },
     }
 }
 
-print("DB_PASSWORD:", repr(os.getenv('DB_PASSWORD')))
 
 
 # Password validation
