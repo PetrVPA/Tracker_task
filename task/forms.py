@@ -5,8 +5,7 @@ from .models import Task
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ['title', 'description', 'parent', 'assignee', 'author',
-                  'status', 'priority', 'deadline']
+        fields = ['title', 'description', 'parent', 'assignee', 'author', 'status', 'priority', 'deadline']
         widgets = {
             'deadline': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 4}),

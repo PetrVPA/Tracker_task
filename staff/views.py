@@ -4,8 +4,11 @@ from django.views.generic import (ListView, DetailView,
 from django.urls import reverse_lazy
 from django.db.models import Q
 
-from .models import Employee
 from .forms import EmployeeForm
+from rest_framework import viewsets
+from .models import Employee
+from .serializers import EmployeeSerializer
+from drf_spectacular.utils import extend_schema
 
 
 class EmployeeListView(LoginRequiredMixin, ListView):
@@ -76,3 +79,35 @@ class EmployeeDeleteView(LoginRequiredMixin, DeleteView):
     model = Employee
     template_name = 'staff/employee_confirm_delete.html'
     success_url = reverse_lazy('employee_list')
+
+@extend_schema(tags=['Сотрудники'])
+class EmployeeViewSet(viewsets.ModelViewSet):
+    queryset = Employee.objects.all()
+    serializer_class = EmployeeSerializer
+
+    """
+        API для работы с сотрудниками.
+        Позволяет создавать, просматривать, редактировать и удалять профили сотрудников.
+        """
+    queryset = Employee.objects.all()
+    serializer_class = EmployeeSerializer
+
+    @extend_schema(summary="Получить список сотрудников", description="Возвращает список всех сотрудников в системе")
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @extend_schema(summary="Создать нового сотрудника")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @extend_schema(summary="Получить детали сотрудника")
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
+    @extend_schema(summary="Обновить данные сотрудника")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @extend_schema(summary="Удалить сотрудника")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
