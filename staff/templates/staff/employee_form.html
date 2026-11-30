@@ -1,0 +1,15 @@
+{% extends 'staff/base.html' %}
+{% block content %}
+<h2>{% if object %}Редактировать сотрудника{% else %}Новый сотрудник{% endif %}</h2>
+<form method="post">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="errors">{{ form.non_field_errors }}</ul>{% endif %}
+  {% for field in form %}
+    <label>{{ field.label }}</label>
+    {{ field }}
+    {% if field.errors %}<ul class="errors">{{ field.errors }}</ul>{% endif %}
+  {% endfor %}
+  <button class="btn" type="submit">Сохранить</button>
+  <a class="btn btn-ghost" href="{% url 'employee_list' %}">Отмена</a>
+</form>
+{% endblock %}

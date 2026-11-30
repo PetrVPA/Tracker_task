@@ -1,116 +1,44 @@
 from django.db import models
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
-
-
-class Department(models.Model):
-    """Отдел компании"""
-    name = models.CharField(max_length=100, unique=True, verbose_name='Название отдела')
-
-    class Meta:
-        verbose_name = 'Отдел'
-        verbose_name_plural = 'Отделы'
-        ordering = ['name']
-
-    def __str__(self):
-        return self.name
-
-
-class Position(models.Model):
-    """Должность сотрудника"""
-    POSITION_LEVELS = [
-        ('director', 'Директор'),
-        ('head_department', 'Начальник отдела'),
-        ('employee', 'Сотрудник'),
-    ]
-
-    title = models.CharField(max_length=100, unique=True, verbose_name='Название должности')
-    level = models.CharField(
-        max_length=20,
-        choices=POSITION_LEVELS,
-        default='employee',
-        verbose_name='Уровень должности'
-    )
-    department = models.ForeignKey(
-        Department,
-        on_delete=models.PROTECT,
-        related_name='positions',
-        verbose_name='Отдел'
-    )
-
-    class Meta:
-        verbose_name = 'Должность'
-        verbose_name_plural = 'Должности'
-        ordering = ['title']
-        unique_together = ['title', 'department']
-
-    def __str__(self):
-        return f'{self.title} ({self.get_level_display()})'
+from django.contrib.auth.models import User
 
 
 class Employee(models.Model):
-    """Модель сотрудника"""
+    full_name = models.CharField('ФИО', max_length=200)
+    position = models.CharField('Должность', max_length=150)
+
+    # дополнительные поля
+    department = models.CharField('Отдел', max_length=150, blank=True)
+    is_head = models.BooleanField('Начальник отдела', default=False)
+    email = models.EmailField('Email', blank=True)
+    phone = models.CharField('Телефон', max_length=32, blank=True)
+    hired_at = models.DateField('Дата приёма', null=True, blank=True)
+    is_active = models.BooleanField('Активен', default=True)
+    created_at = models.DateTimeField('Создано', auto_now_add=True)
+    updated_at = models.DateTimeField('Обновлено', auto_now=True)
+
+    # опциональная связь с аккаунтом Django
     user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        primary_key=True,
-        related_name='employee_profile',
-        verbose_name='Пользователь'
-    )
-    position = models.ForeignKey(
-        Position,
-        on_delete=models.PROTECT,
-        related_name='employees',
-        verbose_name='Должность'
-    )
-    department = models.ForeignKey(
-        Department,
-        on_delete=models.PROTECT,
-        related_name='employees',
-        verbose_name='Отдел'
-    )
-    supervisor = models.ForeignKey(
-        'self',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='subordinates',
-        verbose_name='Руководитель'
-    )
-    phone = models.CharField(
-        max_length=20,
-        blank=True,
-        verbose_name='Телефон'
-    )
-    hire_date = models.DateField(
-        auto_now_add=True,
-        verbose_name='Дата приёма на работу'
-    )
-    is_active = models.BooleanField(
-        default=True,
-        verbose_name='Активен'
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='employee', verbose_name='Аккаунт'
     )
 
     class Meta:
         verbose_name = 'Сотрудник'
         verbose_name_plural = 'Сотрудники'
-        ordering = ['user__last_name', 'user__first_name']
+        ordering = ['full_name']
+        indexes = [models.Index(fields=['department']),
+                   models.Index(fields=['is_head'])]
 
     def __str__(self):
-        return f'{self.user.get_full_name()} - {self.position}'
+        return f'{self.full_name} — {self.position}'
 
     @property
-    def is_director(self):
-        return self.position.level == 'director'
+    def short_name(self):
+        parts = self.full_name.split()
+        if len(parts) >= 2:
+            return f'{parts[0]} {parts[1][0]}.'
+        return self.full_name
 
     @property
-    def is_head(self):
-        return self.position.level == 'head'
-
-    def get_subordinates(self):
-        """Возвращает всех подчинённых (рекурсивно)"""
-        subordinates = list(self.subordinates.all())
-        for subordinate in self.subordinates.all():
-            subordinates.extend(subordinate.get_subordinates())
-        return subordinates
+    def is_department_head(self) -> bool:
+        return self.is_head and self.is_active

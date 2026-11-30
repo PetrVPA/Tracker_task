@@ -1,0 +1,28 @@
+{% extends 'staff/base.html' %}
+{% block content %}
+<h2>{{ employee.full_name }}</h2>
+<p><b>Должность:</b> {{ employee.position }}</p>
+<p><b>Отдел:</b> {{ employee.department|default:"—" }}</p>
+<p><b>Роль:</b> {% if employee.is_head %}Начальник отдела{% else %}Работник{% endif %}</p>
+<p><b>Email:</b> {{ employee.email|default:"—" }}</p>
+<p><b>Телефон:</b> {{ employee.phone|default:"—" }}</p>
+<p><b>Дата приёма:</b> {{ employee.hired_at|date:"d.m.Y"|default:"—" }}</p>
+<p><b>Активен:</b> {{ employee.is_active|yesno:"Да,Нет" }}</p>
+
+<a class="btn" href="{% url 'employee_update' employee.pk %}">Редактировать</a>
+<a class="btn btn-danger" href="{% url 'employee_delete' employee.pk %}">Удалить</a>
+
+<h3 style="margin-top:25px">Последние поручения</h3>
+<table>
+  <tr><th>Наименование</th><th>Срок</th><th>Статус</th></tr>
+  {% for t in tasks %}
+    <tr>
+      <td><a href="{% url 'task_detail' t.pk %}">{{ t.title }}</a></td>
+      <td>{{ t.deadline|date:"d.m.Y"|default:"—" }}</td>
+      <td><span class="badge" style="background:{{ t.status_color }}">{{ t.get_status_display }}</span></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="3">Поручений нет</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

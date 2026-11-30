@@ -1,0 +1,10 @@
+{% extends 'staff/base.html' %}
+{% block content %}
+<h2>Удалить сотрудника?</h2>
+<p>Удалить «{{ object.full_name }}»? Все связанные поручения будут защищены (PROTECT).</p>
+<form method="post">
+  {% csrf_token %}
+  <button class="btn btn-danger" type="submit">Удалить</button>
+  <a class="btn btn-ghost" href="{% url 'employee_list' %}">Отмена</a>
+</form>
+{% endblock %}

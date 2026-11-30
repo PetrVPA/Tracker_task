@@ -1,0 +1,18 @@
+{% extends 'staff/base.html' %}
+{% block content %}
+<h2>{% if object %}Редактировать поручение{% else %}Новое поручение{% endif %}</h2>
+<form method="post">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <ul class="errors">{{ form.non_field_errors }}</ul>
+  {% endif %}
+  {% for field in form %}
+    <label>{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    {% if field.errors %}<ul class="errors">{{ field.errors }}</ul>{% endif %}
+  {% endfor %}
+  <button class="btn" type="submit">Сохранить</button>
+  <a class="btn btn-ghost" href="{% url 'task_list' %}">Отмена</a>
+</form>
+{% endblock %}

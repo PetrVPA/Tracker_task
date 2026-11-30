@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><title>{% block title %}Трекер поручений{% endblock %}</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8}
+  header{background:#2c3e50;color:#fff;padding:14px 30px;display:flex;justify-content:space-between}
+  header a{color:#fff;text-decoration:none;margin-left:14px}
+  .container{max-width:1150px;margin:25px auto;background:#fff;padding:25px;border-radius:8px}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+  th{background:#ecf0f1}
+  .btn{padding:7px 13px;background:#3498db;color:#fff;border:none;border-radius:4px;
+       text-decoration:none;cursor:pointer;display:inline-block;font-size:14px}
+  .btn-danger{background:#e74c3c}.btn-warn{background:#f39c12}
+  .btn-ok{background:#27ae60}.btn-ghost{background:#95a5a6}
+  .form-control{width:100%;padding:8px;margin-bottom:12px;box-sizing:border-box}
+  .badge{padding:3px 9px;border-radius:4px;color:#fff;font-size:12px}
+  .overdue{color:#c0392b;font-weight:bold}
+  .messages{list-style:none;padding:0}
+  .messages li{background:#d4edda;padding:10px;margin-bottom:8px;border-radius:4px}
+  .errors li{color:#c0392b}
+  .filters{margin-bottom:15px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <strong><a href="{% url 'task_list' %}">📋 Трекер поручений</a></strong>
+  <div>
+    {% if user.is_authenticated %}
+      <a href="{% url 'employee_list' %}">Сотрудники</a>
+      <a href="{% url 'task_list' %}">Поручения</a>
+      <a href="{% url 'task_create' %}">+ Поручение</a>
+      <span style="margin-left:14px">👤 {{ user.username }}</span>
+      <a href="{% url 'logout' %}">Выйти</a>
+    {% else %}
+      <a href="{% url 'login' %}">Войти</a>
+    {% endif %}
+  </div>
+</header>
+<div class="container">
+  {% if messages %}
+    <ul class="messages">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>
