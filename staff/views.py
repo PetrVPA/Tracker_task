@@ -4,8 +4,10 @@ from django.views.generic import (ListView, DetailView,
 from django.urls import reverse_lazy
 from django.db.models import Q
 
-from .models import Employee
 from .forms import EmployeeForm
+from rest_framework import viewsets
+from .models import Employee
+from .serializers import EmployeeSerializer
 
 
 class EmployeeListView(LoginRequiredMixin, ListView):
@@ -76,3 +78,7 @@ class EmployeeDeleteView(LoginRequiredMixin, DeleteView):
     model = Employee
     template_name = 'staff/employee_confirm_delete.html'
     success_url = reverse_lazy('employee_list')
+
+class EmployeeViewSet(viewsets.ModelViewSet):
+    queryset = Employee.objects.all()
+    serializer_class = EmployeeSerializer

@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     'staff',
     'task',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
@@ -127,3 +128,15 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'task_list'
 LOGOUT_REDIRECT_URL = 'login'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        # Позволяет заходить в API под сессией (как в браузере) и через Basic Auth
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        # По умолчанию разрешаем только авторизованным пользователям
+        'rest_framework.permissions.IsAuthenticated',
+    ]
+}
