@@ -5,10 +5,12 @@ from django.urls import reverse_lazy
 from django.db.models import Q
 from django.shortcuts import redirect
 from django.contrib import messages
+from drf_spectacular.utils import extend_schema
 
-from .models import Task
 from .forms import TaskForm
-
+from rest_framework import viewsets
+from .models import Task
+from .serializers import TaskSerializer
 
 class TaskListView(LoginRequiredMixin, ListView):
     model = Task
@@ -93,3 +95,36 @@ def change_status(request, pk, status):
     task.save()
     messages.success(request, f'Статус «{task.get_status_display()}» установлен.')
     return redirect(request.META.get('HTTP_REFERER', 'task_list'))
+
+@extend_schema(tags=['Задачи'])
+class TaskViewSet(viewsets.ModelViewSet):
+    queryset = Task.objects.all()
+    serializer_class = TaskSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        # Если это начальник — показываем задачи его отдела
+        if user.is_head:
+            return Task.objects.filter(department=user.department)
+        # Если работник — только его задачи
+        return Task.objects.filter(assignee=user)
+
+    @extend_schema(summary="Получить список задач", description="Возвращает список всех доступных задач")
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @extend_schema(summary="Создать новую задачу")
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @extend_schema(summary="Получить детали задачи")
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
+    @extend_schema(summary="Обновить задачу")
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @extend_schema(summary="Удалить задачу")
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
