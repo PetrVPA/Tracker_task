@@ -103,10 +103,9 @@ class TaskViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        # Если это начальник — показываем задачи его отдела
         if user.is_head:
-            return Task.objects.filter(department=user.department)
-        # Если работник — только его задачи
+            # Фильтруем по отделу исполнителя задачи!
+            return Task.objects.filter(assignee__department=user.department)
         return Task.objects.filter(assignee=user)
 
     @extend_schema(summary="Получить список задач", description="Возвращает список всех доступных задач")
