@@ -17,6 +17,9 @@ DEBUG = os.getenv('DJANGO_DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 
+AUTH_USER_MODEL = 'staff.Employee'
+
+
 # Application definition
 
 INSTALLED_APPS = [

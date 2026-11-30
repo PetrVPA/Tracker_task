@@ -1,8 +1,7 @@
-from django.db import models
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
-
+from django.db import models
 from staff.models import Employee
 
 
@@ -28,14 +27,10 @@ class Task(models.Model):
         'self', on_delete=models.SET_NULL, null=True, blank=True,
         related_name='children', verbose_name='Родительская задача'
     )
-    assignee = models.ForeignKey(
-        Employee, on_delete=models.PROTECT, related_name='assigned_tasks',
-        verbose_name='Исполнитель'
-    )
-    author = models.ForeignKey(
-        Employee, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='authored_tasks', verbose_name='Постановщик'
-    )
+    assignee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name='assigned_tasks',
+                                 verbose_name='Исполнитель')
+    author = models.ForeignKey(Employee, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name='authored_tasks', verbose_name='Постановщик')
     deadline = models.DateField('Срок выполнения', null=True, blank=True)
     status = models.CharField('Статус', max_length=20, choices=STATUS_CHOICES, default=STATUS_TODO)
 
