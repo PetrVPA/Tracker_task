@@ -1,25 +1,29 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from .models import Employee
 
 
 class EmployeeForm(forms.ModelForm):
+    # При создании нового сотрудника требуем пароль
+    password = forms.CharField(widget=forms.PasswordInput, required=False, label='Пароль')
+
     class Meta:
         model = Employee
-        fields = ['full_name', 'position', 'department', 'is_head',
-                  'email', 'phone', 'hired_at', 'is_active', 'user']
-        widgets = {
-            'hired_at': forms.DateInput(attrs={'type': 'date'}),
-        }
+        fields = ['username', 'full_name', 'position', 'department', 'is_head', 'email', 'phone', 'hired_at']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for f in self.fields.values():
-            css = 'form-check-input' if isinstance(f.widget, forms.CheckboxInput) else 'form-control'
-            f.widget.attrs.setdefault('class', css)
+        if not self.instance.pk:  # Если создаем нового
+            self.fields['password'].required = True
 
-    def clean(self):
-        cleaned = super().clean()
-        if cleaned.get('is_head') and not cleaned.get('department'):
-            self.add_error('department',
-                           'Для начальника отдела укажите наименование отдела.')
-        return cleaned
+        for f in self.fields.values():
+            f.widget.attrs.setdefault('class', 'form-control')
+
+    def save(self, commit=True):
+        employee = super().save(commit=False)
+        password = self.cleaned_data.get('password')
+        if password:
+            employee.set_password(password)  # Хэшируем пароль
+        if commit:
+            employee.save()
+        return employee
