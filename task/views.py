@@ -12,30 +12,27 @@ from rest_framework import viewsets
 from .models import Task
 from .serializers import TaskSerializer
 
+
 class TaskListView(LoginRequiredMixin, ListView):
     model = Task
     template_name = 'task/task_list.html'
     context_object_name = 'tasks'
-    paginate_by = 20
+    paginate_by = 10
 
     def get_queryset(self):
-        qs = Task.objects.select_related('assignee', 'parent').all()
-        status = self.request.GET.get('status')
-        if status:
-            qs = qs.filter(status=status)
-        q = self.request.GET.get('q')
-        if q:
-            qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q))
-        overdue = self.request.GET.get('overdue')
-        if overdue == '1':
-            qs = qs.filter(deadline__lt=__import__('django.utils.timezone', fromlist=['localdate']).localdate(),
-                           status__in=[Task.STATUS_TODO, Task.STATUS_IN_PROGRESS])
-        return qs
+        user = self.request.user
 
-    def get_context_data(self, **kwargs):
-        ctx = super().get_context_data(**kwargs)
-        ctx['status_choices'] = Task.STATUS_CHOICES
-        return ctx
+        # 1. Если это суперпользователь (Админ) — он видит ВСЕ задачи
+        if user.is_superuser:
+            return Task.objects.all().select_related('assignee', 'parent')
+
+        # 2. Если это начальник отдела — он видит задачи своего отдела
+        elif user.is_head:
+            return Task.objects.filter(assignee__department=user.department).select_related('assignee', 'parent')
+
+        # 3. Если это обычный работник — он видит ТОЛЬКО СВОИ задачи
+        else:
+            return Task.objects.filter(assignee=user).select_related('assignee', 'parent')
 
 
 class TaskDetailView(LoginRequiredMixin, DetailView):
@@ -103,8 +100,10 @@ class TaskViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        if user.is_head:
-            # Фильтруем по отделу исполнителя задачи!
+
+        if user.is_superuser:
+            return Task.objects.all()
+        elif user.is_head:
             return Task.objects.filter(assignee__department=user.department)
         return Task.objects.filter(assignee=user)
 

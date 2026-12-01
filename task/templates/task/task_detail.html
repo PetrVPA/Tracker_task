@@ -1,0 +1,56 @@
+{% extends 'staff/base.html' %}
+
+{% block content %}
+<h2>{{ task.title }}</h2>
+
+<div style="background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+    <p><b>Исполнитель:</b> {{ task.assignee.full_name }}</p>
+    <p><b>Постановщик:</b> {{ task.author.full_name|default:"—" }}</p>
+    <p><b>Статус:</b> <span class="badge" style="background: {{ task.status_color }}">{{ task.get_status_display }}</span></p>
+    <p><b>Приоритет:</b> {{ task.get_priority_display }}</p>
+    <p><b>Срок:</b> 
+        <span class="{% if task.is_overdue %}overdue{% endif %}">
+            {{ task.deadline|date:"d.m.Y"|default:"—" }}
+            {% if task.is_overdue %} ⚠ просрочено{% endif %}
+        </span>
+    </p>
+    {% if task.parent %}
+        <p><b>Родительская задача:</b> <a href="{% url 'task_detail' task.parent.pk %}">{{ task.parent.title }}</a></p>
+    {% endif %}
+    <p><b>Описание:</b><br>{{ task.description|linebreaks|default:"—" }}</p>
+</div>
+
+{% if task.assignee == user and task.status != 'done' and task.status != 'cancelled' %}
+    <div style="margin-bottom: 20px;">
+        <form method="post" action="{% url 'task_change_status' task.pk 'done' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ok">Отметить выполненным</button>
+        </form>
+        <form method="post" action="{% url 'task_change_status' task.pk 'cancelled' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Отменить</button>
+        </form>
+    </div>
+{% endif %}
+
+{% if can_edit %}
+    <a href="{% url 'task_update' task.pk %}" class="btn">Редактировать</a>
+    <a href="{% url 'task_delete' task.pk %}" class="btn btn-danger">Удалить</a>
+{% endif %}
+
+<a href="{% url 'task_list' %}" class="btn btn-ghost" style="margin-left: 10px;">Назад к списку</a>
+
+<h3 style="margin-top: 30px;">Подзадачи</h3>
+<table>
+    <tr><th>Наименование</th><th>Исполнитель</th><th>Статус</th></tr>
+    {% for child in children %}
+        <tr>
+            <td><a href="{% url 'task_detail' child.pk %}">{{ child.title }}</a></td>
+            <td>{{ child.assignee.full_name }}</td>
+            <td><span class="badge" style="background: {{ child.status_color }}">{{ child.get_status_display }}</span></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="3">Подзадач нет</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
