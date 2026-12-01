@@ -2,12 +2,15 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import (ListView, DetailView,
                                   CreateView, UpdateView, DeleteView)
 from django.urls import reverse_lazy
-from django.db.models import Q
-
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from django.db.models import Count, Q
+from task.models import Task
 from .forms import EmployeeForm
 from rest_framework import viewsets
 from .models import Employee
-from .serializers import EmployeeSerializer
+from .serializers import EmployeeSerializer, BusyEmployeeSerializer
 from drf_spectacular.utils import extend_schema
 
 
@@ -111,3 +114,34 @@ class EmployeeViewSet(viewsets.ModelViewSet):
     @extend_schema(summary="Удалить сотрудника")
     def destroy(self, request, *args, **kwargs):
         return super().destroy(request, *args, **kwargs)
+
+
+class BusyEmployeesView(APIView):
+    """
+    Специальный эндпоинт: список сотрудников, отсортированный
+    по количеству активных задач.
+    """
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        summary="Занятые сотрудники",
+        description="Возвращает список сотрудников, отсортированный по количеству активных задач"
+    )
+
+    def get(self, request):
+        # Активные задачи — это те, которые еще не выполнены и не отменены
+        active_statuses = [Task.STATUS_TODO, Task.STATUS_IN_PROGRESS]
+
+        # Делаем сложный запрос к БД:
+        # Берем сотрудников, считаем их задачи с нужным статусом
+        # и сортируем по убыванию этого количества
+        employees = Employee.objects.annotate(
+            active_tasks_count=Count(
+                'assigned_tasks',
+                filter=Q(assigned_tasks__status__in=active_statuses)
+            )
+        ).order_by('-active_tasks_count')
+
+        # Передаем в сериализатор
+        serializer = BusyEmployeeSerializer(employees, many=True)
+        return Response(serializer.data)

@@ -27,3 +27,8 @@ class TaskSerializer(serializers.ModelSerializer):
             return super().update(instance, validated_data)
         except DjangoValidationError as e:
             raise serializers.ValidationError(e.message_dict)
+
+class ImportantTaskReportSerializer(serializers.Serializer):
+    important_task = serializers.CharField(source='title', help_text="Важная задача")
+    deadline = serializers.DateField(help_text="Срок", allow_null=True)
+    recommended_employee = serializers.CharField(source='recommended_assignee.full_name', help_text="ФИО сотрудника")

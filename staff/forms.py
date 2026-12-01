@@ -1,11 +1,11 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
 from .models import Employee
 
 
 class EmployeeForm(forms.ModelForm):
     # При создании нового сотрудника требуем пароль
-    password = forms.CharField(widget=forms.PasswordInput, required=False, label='Пароль')
+    password = forms.CharField(label='Пароль', widget=forms.PasswordInput, required=False)
+    password_confirm = forms.CharField(label='Повторите пароль', widget=forms.PasswordInput, required=False)
 
     class Meta:
         model = Employee
@@ -27,3 +27,18 @@ class EmployeeForm(forms.ModelForm):
         if commit:
             employee.save()
         return employee
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        password_confirm = cleaned_data.get("password_confirm")
+
+        # Теперь эта строка сработает, так как поле password_confirm существует
+        if password or password_confirm:
+            if password != password_confirm:
+                self.add_error('password_confirm', 'Пароли не совпадают.')
+
+        if cleaned_data.get('is_head') and not cleaned_data.get('department'):
+            self.add_error('department', 'Для начальника отдела укажите наименование отдела.')
+
+        return cleaned_data
