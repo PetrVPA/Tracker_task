@@ -1,11 +1,21 @@
 from rest_framework import serializers
 from .models import Employee
 
+
 class EmployeeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Employee
-        fields = ['id', 'username', 'full_name', 'position', 'department', 'is_head', 'email']
+        fields = [
+            "id",
+            "username",
+            "full_name",
+            "position",
+            "department",
+            "is_head",
+            "email",
+        ]
         # Пароль мы не выводим в API из соображений безопасности
+
 
 # Новый сериализатор для эндпоинта статистики
 class BusyEmployeeSerializer(serializers.ModelSerializer):
@@ -14,4 +24,4 @@ class BusyEmployeeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Employee
-        fields = ['id', 'full_name', 'position', 'department', 'active_tasks_count']
+        fields = ["id", "full_name", "position", "department", "active_tasks_count"]
