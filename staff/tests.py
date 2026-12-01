@@ -2,6 +2,8 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 from rest_framework import status
+
+from .forms import EmployeeForm
 from .models import Employee
 
 class EmployeeModelTest(TestCase):
@@ -115,5 +117,46 @@ class EmployeeAPITest(TestCase):
         # При успешном удалении DRF возвращает 204 No Content
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(Employee.objects.count(), 1)  # Остался только админ
+
+class StaffFormsTest(TestCase):
+    def test_employee_form_valid(self):
+        """Тест: форма валидна, если все поля заполнены правильно"""
+        form_data = {
+            'username': 'new_user',
+            'full_name': 'Новый Сотрудник',
+            'position': 'Менеджер',
+            'department': 'IT',
+            'password': 'securepassword123',
+            'password_confirm': 'securepassword123',
+        }
+        form = EmployeeForm(data=form_data)
+        self.assertTrue(form.is_valid())
+
+    def test_employee_form_passwords_mismatch(self):
+        """Тест: форма невалидна, если пароли не совпадают"""
+        form_data = {
+            'username': 'new_user',
+            'full_name': 'Новый Сотрудник',
+            'position': 'Менеджер',
+            'password': 'password123',
+            'password_confirm': 'different_password',
+        }
+        form = EmployeeForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('password_confirm', form.errors)
+
+    def test_employee_form_head_without_department(self):
+        """Тест: начальник обязан иметь отдел"""
+        form_data = {
+            'username': 'new_head',
+            'full_name': 'Новый Начальник',
+            'position': 'Директор',
+            'is_head': True,
+            'password': 'password123',
+            'password_confirm': 'password123',
+        }
+        form = EmployeeForm(data=form_data)
+        self.assertFalse(form.is_valid())
+        self.assertIn('department', form.errors) # Ошибка должна быть в поле department
 
 

@@ -104,3 +104,58 @@ class TaskHTMLViewsTest(TestCase):
         response = self.client.get(reverse('task_create'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'task/task_form.html')
+
+
+class TaskHTMLViewsTest(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.user = Employee.objects.create_user(username='testuser', password='123')
+        self.task = Task.objects.create(title='Тестовая задача', assignee=self.user)
+        self.client.login(username='testuser', password='123')
+
+    def test_task_detail_view(self):
+        """Тест: страница деталей задачи открывается"""
+        response = self.client.get(reverse('task_detail', args=[self.task.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'task/task_detail.html')
+
+    def test_task_update_view(self):
+        """Тест: страница редактирования открывается"""
+        # Для этого пользователь должен быть начальником или иметь права
+        self.user.is_head = True
+        self.user.save()
+        response = self.client.get(reverse('task_update', args=[self.task.pk]))
+        self.assertEqual(response.status_code, 200)
+
+
+class TaskStatsAPITest(TestCase):
+    """Тесты для новых эндпоинтов статистики"""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.head = Employee.objects.create_user(
+            username='head', password='123', is_head=True, department='IT'
+        )
+        self.client.force_authenticate(user=self.head)
+
+        # Создаем задачи для теста
+        self.parent_task = Task.objects.create(
+            title='Родитель', status='todo', assignee=self.head
+        )
+        self.child_task = Task.objects.create(
+            title='Ребенок', status='in_progress', assignee=self.head, parent=self.parent_task
+        )
+
+    def test_busy_employees_endpoint(self):
+        response = self.client.get('/api/stats/busy-employees/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_important_tasks_endpoint(self):
+        response = self.client.get('/api/stats/important-tasks/')
+        self.assertEqual(response.status_code, 200)
+        # Родительская задача должна быть в списке, так как она todo, а ребенок in_progress
+        self.assertEqual(len(response.data), 1)
+
+    def test_important_report_endpoint(self):
+        response = self.client.get('/api/stats/important-report/')
+        self.assertEqual(response.status_code, 200)
