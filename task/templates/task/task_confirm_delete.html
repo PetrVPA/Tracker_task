@@ -1,0 +1,12 @@
+{% extends 'staff/base.html' %}
+
+{% block content %}
+<h2>Удалить поручение?</h2>
+<p>Вы уверены, что хотите удалить задачу: <b>"{{ object.title }}"</b>?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Да, удалить</button>
+    <a href="{% url 'task_detail' object.pk %}" class="btn btn-ghost">Отмена</a>
+</form>
+{% endblock %}

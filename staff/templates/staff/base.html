@@ -32,7 +32,10 @@
       <a href="{% url 'task_list' %}">Поручения</a>
       <a href="{% url 'task_create' %}">+ Поручение</a>
       <span style="margin-left:14px">👤 {{ user.username }}</span>
-      <a href="{% url 'logout' %}">Выйти</a>
+      <form action="{% url 'logout' %}" method="post" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-link" style="text-decoration:none; color:white; padding:0;">Выйти</button>
+</form>
     {% else %}
       <a href="{% url 'login' %}">Войти</a>
     {% endif %}
