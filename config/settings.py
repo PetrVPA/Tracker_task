@@ -129,12 +129,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        # Позволяет заходить в API под сессией (как в браузере) и через Basic Auth
+        # Добавляем JWT аутентификацию!
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+
+        # Оставляем остальные (если они нужны для работы в браузере/админке)
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.BasicAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        # По умолчанию разрешаем только авторизованным пользователям
         'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
