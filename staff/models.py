@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.urls import reverse
 
 
 class Employee(AbstractUser):
@@ -37,3 +38,6 @@ class Employee(AbstractUser):
     @property
     def is_department_head(self) -> bool:
         return self.is_head and self.is_active
+
+    def get_absolute_url(self):
+        return reverse('employee_detail', kwargs={'pk': self.pk})
