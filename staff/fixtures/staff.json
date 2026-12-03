@@ -1,0 +1,29 @@
+[
+{
+    "model": "staff.employee",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$1500000$Q8yh0KRWk5SwuySI12buMQ$G3QAJh/QWU9eOswQOK/5bNHZhP45g9HB3rTA5L/crXE=",
+        "last_login": "2026-11-30T11:58:37.951Z",
+        "is_superuser": true,
+        "username": "admin",
+        "first_name": "",
+        "last_name": "",
+        "email": "meteor@mail.ru",
+        "is_staff": true,
+        "is_active": true,
+        "date_joined": "2026-11-30T11:57:52.072Z",
+        "full_name": "Петр Вацко",
+        "position": "Администратор",
+        "department": "IT",
+        "is_head": true,
+        "phone": "",
+        "hired_at": null,
+        "is_active_staff": true,
+        "created_at": "2026-11-30T11:57:53.568Z",
+        "updated_at": "2026-11-30T11:57:53.568Z",
+        "groups": [],
+        "user_permissions": []
+    }
+}
+]
